@@ -11,6 +11,14 @@ Paths: `<kit>` is the folder holding this file. `<out>` is where the school live
 
 Privacy holds throughout: `<out>/data/` holds the user's raw prompts and stays on this computer. Read it, quote from it, never upload, commit or paste it anywhere else.
 
+**Check Node first.** Run `node --version`. Version 18 or newer: continue. Missing or older: stop and tell the user the kit needs Node 18 or newer, with the install for their system:
+
+- Windows: `winget install --id OpenJS.NodeJS.LTS --exact`, or the LTS installer from https://nodejs.org if `winget` is missing.
+- macOS: `brew install node`, or the LTS installer from https://nodejs.org.
+- Linux: the LTS from https://nodejs.org or its package-manager page; distribution packages are often older than 18.
+
+Offer to run the command, and run it only after they say yes; never install without their yes. A new install often is not on this shell's PATH yet: if `node --version` still fails after it, ask them to open a new terminal or session and say "build my AI school" again.
+
 Pick the branch: `<out>/site/content.js` exists → **Update**. Otherwise → **Build**.
 
 ## Build

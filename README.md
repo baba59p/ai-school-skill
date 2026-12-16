@@ -6,7 +6,7 @@ Everything runs on your computer. Your prompts stay in `~/ai-school/data/` and a
 
 ## Needs
 
-- Node.js 18 or newer (`node --version`). Codex sessions saved as `.zst` need Node 22.15+ or the `zstd` command; older ones are skipped with a note.
+- Node.js 18 or newer (`node --version`). No other packages. If Node is missing or too old, the skill stops, shows the install command for your system and offers to run it with your OK. Codex sessions saved as `.zst` need Node 22.15+ or the `zstd` command; older ones are skipped with a note.
 - Claude Code or Codex, with some past sessions on this computer (Cursor and Grok sessions are read too).
 - Git, to install and update.
 
