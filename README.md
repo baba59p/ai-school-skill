@@ -76,3 +76,7 @@ git -C ~/.claude/skills/ai-school pull
 ```
 
 (or `~/.agents/skills/ai-school` for Codex). If you installed from the ZIP, download it again and replace the folder. Your school and its data are in `~/ai-school`, outside the kit, so updating the kit never touches them.
+
+## License
+
+Free to use and change, including at work. You may not sell it or offer a product that competes with it. Full terms: [PolyForm Shield 1.0.0](LICENSE.md). Copyright 2026 David Sab.
