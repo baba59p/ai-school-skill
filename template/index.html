@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with AI: your AI school</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="claude:search" content="A personal AI school built from one person's own AI sessions: modules of short lessons on prompting, checking AI work, agents, cost, automation, safety and more, each with a real example from their prompts, a small exercise and a quick check. Includes a quiz, a prompt builder, a prompt checker, templates, a glossary and progress that syncs across devices. Product-style course app with a dark sidebar, step tracker and orange accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#111113);--card:light-dark(#fff,#18181b);--ink:light-dark(#111113,#ededef);--mute:light-dark(#63636b,#9d9da6);--line:light-dark(#e4e4e7,#2a2a2f);--soft:light-dark(#f4f4f5,#1f1f23);--side:#151518;--acc:#f76b15;--acc2:light-dark(#c2410c,#ff8a3d);--accbg:light-dark(#fff1e7,#2b1a0f);--good:light-dark(#2f9e44,#40c057);--goodbg:light-dark(#ebfbee,#11251a);--bad:light-dark(#e03131,#ff6b6b);--badbg:light-dark(#fff5f5,#2c1515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+code{font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;margin:0;font:13px/1.65 ui-monospace,Consolas,monospace}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+/* sidebar */
+aside{background:var(--side);color:#c9c9cf;padding:18px 12px 28px;position:sticky;top:0;height:100vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.bar0{display:flex;justify-content:space-between;align-items:center}.btn.menu{display:none;background:#1f1f23!important;border-color:#2a2a2f!important;color:#e4e4e7!important}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;font-weight:600;font-size:15px;padding:4px 8px 16px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff}
+.pbox{margin:0 4px 6px;padding:12px;border:1px solid #2a2a2f;border-radius:9px;font-size:12.5px}
+.pbox b{color:#fff;font-weight:600}
+.tr{height:4px;background:#2a2a2f;border-radius:2px;margin-top:8px;overflow:hidden}.tr i{display:block;height:100%;background:var(--acc);border-radius:2px;transition:width .3s}
+.pbox small{display:flex;gap:6px;align-items:center;margin-top:8px;color:#8b8b94;font-size:11.5px}.pbox small svg{width:12px;height:12px}
+nav p{font-size:11.5px;color:#7c7c85;margin:18px 8px 4px;font-weight:500}
+nav a{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;font-size:13.5px;line-height:1.35}
+nav a:hover{background:#1f1f23;color:#fff}
+nav a.on{background:#26262b;color:#fff}
+nav a svg.i{color:#8b8b94}nav a.on svg.i,nav a:hover svg.i{color:#fff}
+nav .n{margin-left:auto;font-size:11.5px;color:#7c7c85;font-variant-numeric:tabular-nums}
+nav .n.full{color:var(--acc)}
+nav .sub{margin:2px 0 6px}
+nav .sub a{padding:5px 8px 5px 34px;font-size:13px;color:#9d9da6;position:relative}
+nav .sub a.on{color:#fff;background:none}
+nav .sub a::before{content:"";position:absolute;left:17px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;border:1.5px solid #4a4a52}
+nav .sub a.dn::before{background:#4a4a52;border-color:#4a4a52}
+nav .sub a.on::before{background:var(--acc);border-color:var(--acc)}
+.install{margin:18px 4px 0;width:calc(100% - 8px);justify-content:center;background:#1f1f23!important;border-color:#2a2a2f!important;color:#e4e4e7!important}
+/* top bar */
+.top{display:flex;align-items:center;gap:8px;padding:10px 32px;min-height:53px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);font-size:13px;color:var(--mute);position:sticky;top:0;z-index:5}
+.top svg.i{width:14px;height:14px}.top b{color:var(--ink);font-weight:500}
+.top .r{margin-left:auto;display:flex;gap:8px}
+main{padding:32px clamp(20px,3vw,44px) 88px;max-width:1240px}
+.view{animation:in .18s ease}@keyframes in{from{transform:translateY(4px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.view{animation:none}}
+/* type */
+h1{font-size:clamp(28px,2.6vw,36px);line-height:1.12;margin:10px 0 6px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:18px;line-height:1.3;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:15px;line-height:1.35;margin:0 0 6px;font-weight:600}
+.lede{color:var(--mute);margin:0;font-size:16px;max-width:70ch}
+.sec{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:36px 0 14px}
+.sec p{margin:0;color:var(--mute);font-size:14px}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:500;color:var(--acc2);background:var(--accbg);padding:3px 9px;border-radius:99px}
+.tag svg.i{width:13px;height:13px}
+.muted{color:var(--mute)}
+/* building blocks */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+.btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:500 13.5px Inter,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.acc:hover{background:#e55f0d}
+.btn.lg{min-height:42px;padding:0 18px;font-size:14.5px}
+.btn svg.i{width:15px;height:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.side{display:grid;gap:16px;position:sticky;top:72px}
+.side .card{padding:20px}
+.ct{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;font-weight:600}.ct svg.i{color:var(--acc)}
+.side p{font-size:14px;color:var(--mute);margin:0 0 12px}
+.dark pre,pre.code{padding:12px 14px;background:var(--side);border:1px solid #2a2a2f;color:#e4e4e7;border-radius:8px;margin:0 0 12px}
+/* banner */
+.banner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:var(--accbg);border-radius:12px;padding:16px 18px;margin-bottom:24px}
+.banner .ico{width:32px;height:32px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center}
+.banner b{display:block;margin-bottom:2px}.banner p{margin:0;font-size:14px}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:stretch}
+.hero .card{display:flex;flex-direction:column}
+.cont{background:var(--side);color:#e4e4e7;border-color:#2a2a2f}
+.cont small{color:#8b8b94;font-size:12.5px;font-weight:500}
+.cont b{color:#fff;font-size:20px;line-height:1.25;margin:8px 0 4px;letter-spacing:-.01em}
+.cont span{color:#9d9da6;font-size:13.5px}
+.upn{margin:18px 0 18px;border-top:1px solid #2a2a2f}.upn::before{content:"Up next";display:block;font-size:12px;color:#8b8b94;margin:12px 0 4px}
+.upn a{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #26262b;font-size:13.5px;color:#d4d4d8}.upn a:hover{color:#fff}.upn em{font-style:normal;color:#7c7c85;font-size:12.5px;flex:none}
+.cont .foot{padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.stats div b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats div span{font-size:12.5px;color:var(--mute)}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mod{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;transition:border-color .15s,box-shadow .15s}
+.mod:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line));box-shadow:0 4px 14px rgb(0 0 0 / .05)}
+.mod .tp{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mi{width:34px;height:34px;border-radius:9px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.mod.star .mi{background:var(--acc);border-color:var(--acc);color:#fff}
+.mod small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.mod b{font-size:15px;font-weight:600}
+.mod span{font-size:13.5px;color:var(--mute);line-height:1.5}
+.mod .tr{background:var(--soft);margin-top:auto}
+.mod .tr{margin-top:12px}
+.shape{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);padding:0;overflow:hidden}
+.shape .l{background:var(--side);color:#e4e4e7;padding:22px 24px;font:13.5px/1.75 ui-monospace,Consolas,monospace}
+.shape .l div{padding:3px 10px;border-radius:6px;transition:background .15s,color .15s}
+.shape .l div.hl{background:var(--acc);color:#fff}
+.shape ol{list-style:none;margin:0;padding:16px;counter-reset:s}
+.shape li{counter-increment:s;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:9px 10px;border-radius:8px;cursor:default}
+.shape li::before{content:counter(s);width:22px;height:22px;border-radius:6px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600}
+.shape li.hl{background:var(--soft)}.shape li.hl::before{background:var(--acc);border-color:var(--acc);color:#fff}
+.shape li b{display:block;font-size:14px}.shape li span{font-size:13px;color:var(--mute)}
+.list{display:grid}
+.list>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.list>div:first-child{border-top:0;padding-top:0}
+.list b{font-weight:600}
+/* module page */
+.lrows{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.lrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.lrow:hover{background:var(--soft)}
+.num{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--mute)}
+.num.dn{background:var(--good);border-color:var(--good);color:#fff}
+.lrow b{display:block;font-weight:600;font-size:14.5px}.lrow span{font-size:13.5px;color:var(--mute)}
+.lrow em{font-style:normal;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.lrow>svg.i{color:var(--mute)}
+/* lesson */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:22px;overflow:hidden}
+.steps a{padding:11px 14px;font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center;border-right:1px solid var(--line)}.steps a:last-child{border:0}
+.steps a:hover{background:var(--soft)}
+.steps i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;flex:none}
+.steps a.d{color:var(--ink)}.steps a.d i{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.steps a.c{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px var(--acc)}.steps a.c i{border-color:var(--acc);color:var(--acc)}
+.body h2{margin:0 0 8px}
+.body p{max-width:68ch;margin:0 0 14px;font-size:15.5px;line-height:1.65}
+.body ul{margin:0 0 14px;padding-left:20px;max-width:66ch}.body li{margin:5px 0;font-size:15px}
+.body strong{font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.quote{display:grid;grid-template-columns:3px minmax(0,1fr);gap:14px;background:var(--soft);border-radius:8px;padding:14px 16px;margin:10px 0}
+.quote::before{content:"";background:var(--acc);border-radius:2px}
+.quote q{font-weight:500;quotes:"\201C" "\201D"}.quote.plain q{quotes:none}
+.quote small{display:block;color:var(--mute);font-size:12.5px;margin:4px 0 0}
+.quote .note{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+.quote.cost::before{background:var(--bad)}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:14px/1.4 Inter,sans-serif;color:var(--ink);margin-top:6px;cursor:pointer}
+.opt:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.opt kbd{flex:none;width:20px;height:20px;border:1px solid var(--line);border-radius:5px;display:grid;place-items:center;font:600 11px Inter,sans-serif;color:var(--mute)}
+.opt.ok{border-color:var(--good);background:var(--goodbg)}.opt.ok kbd{background:var(--good);border-color:var(--good);color:#fff}
+.opt.no{border-color:var(--bad);background:var(--badbg)}.opt.no kbd{background:var(--bad);border-color:var(--bad);color:#fff}
+.mcq+.mcq{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.mcq p.q{color:var(--ink);font-weight:500;margin:0 0 4px;font-size:14px}
+.mcq .why{display:none;font-size:13.5px;color:var(--mute);margin:10px 0 0}.mcq.ans .why{display:block}
+.reveal{display:none}.reveal.on{display:block}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;background:var(--card);resize:vertical;font-size:15px;line-height:1.5}
+textarea:focus,input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+/* checker */
+.meter{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 4px}.meter i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.checks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.checks li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:9px;font-size:13.5px;line-height:1.4}
+.checks .ci{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line);margin-top:1px}.checks .ci svg{width:11px;height:11px;stroke-width:3}
+.checks li.ok .ci{background:var(--good);border-color:var(--good);color:#fff}
+.checks small{display:block;color:var(--mute)}
+.vague{margin-top:12px;font-size:13.5px;color:var(--mute)}.vague mark{background:var(--accbg);color:var(--acc2);border-radius:4px;padding:0 5px;font-weight:500}
+.score{display:flex;justify-content:space-between;align-items:baseline}.score b{font-size:14px}.score span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+/* quiz */
+.qbar{display:flex;gap:4px;margin:16px 0 18px}.qbar i{flex:1;height:4px;border-radius:9px;background:var(--line)}
+.qbar i.c{background:var(--good)}.qbar i.w{background:var(--bad)}.qbar i.cur{background:var(--acc)}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.qopt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;cursor:pointer;font-size:15px;line-height:1.55;min-height:150px;display:flex;flex-direction:column;gap:10px}
+.qopt:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.qopt kbd{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font:600 12px Inter,sans-serif;color:var(--mute)}
+.qopt.right{border-color:var(--good);background:var(--goodbg)}.qopt.wrong{border-color:var(--bad);background:var(--badbg)}
+.qwhy{display:none;margin-top:14px}.qwhy.on{display:flex;justify-content:space-between;align-items:center;gap:16px}
+/* builder */
+.field{margin:0 0 16px}.field label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px}.field label span{font-weight:400;color:var(--mute);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13.5px;min-height:34px;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+/* toolkit */
+.tc{display:flex;flex-direction:column;gap:8px}
+.tc .badge{align-self:flex-start;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--mute)}
+.tc .badge.z{background:var(--accbg);border-color:transparent;color:var(--acc2)}
+.tc p{margin:0;font-size:14px}
+.tc .try{margin-top:auto;font-size:13px;background:var(--soft);border-radius:8px;padding:9px 11px}
+.tpl{display:flex;flex-direction:column;gap:10px}
+.tpl .row{justify-content:space-between}
+.tpl pre{background:var(--soft);border:1px solid var(--line);padding:12px 14px;border-radius:8px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) 56px;gap:16px;align-items:center;font-size:14px}
+.bar .b{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar .b i{display:block;height:100%;background:var(--ink);border-radius:99px}.bar .b i.y{background:var(--acc)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.week h3{display:flex;justify-content:space-between}
+.week label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.week input{width:16px;height:16px;accent-color:var(--acc);margin-top:3px}
+dl.gl{margin:0;display:grid;grid-template-columns:200px minmax(0,1fr)}
+dl.gl dt,dl.gl dd{margin:0;padding:12px 0;border-top:1px solid var(--line);font-size:14px}dl.gl dt{font-weight:600}
+dl.gl dt:first-of-type,dl.gl dd:first-of-type{border-top:0}
+.news{display:grid;grid-template-columns:140px minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--line)}.news:first-child{border-top:0;padding-top:0}
+.news ul{margin:6px 0 0;padding-left:18px;font-size:14px}.news li{margin:4px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,8px);background:var(--side);color:#fff;padding:9px 14px;border-radius:8px;font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;display:flex;gap:8px;align-items:center;box-shadow:0 6px 24px rgb(0 0 0 / .2)}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast svg{color:var(--good)}
+@media(max-width:1150px){.mods,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}}
+@media(max-width:1050px){.grid2{grid-template-columns:1fr}.side{position:static}}
+@media(max-width:800px){.app{grid-template-columns:1fr}aside{position:static;height:auto;padding-bottom:14px}.brand{padding-bottom:4px}.btn.menu{display:inline-flex}#drawer{display:none;margin-top:12px}aside.open #drawer{display:block}.shape,.qopts,.half{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.steps a:nth-child(2){border-right:0}.steps a:nth-child(-n+2){border-bottom:1px solid var(--line)}.head{flex-direction:column;align-items:flex-start}.stats{grid-template-columns:1fr 1fr;gap:14px}.list>div,dl.gl,.news{grid-template-columns:1fr}.list>div{gap:4px}dl.gl dd{border-top:0;padding-top:0}.bar{grid-template-columns:minmax(0,1fr) 50px}.bar .b{grid-column:1/-1;order:3}.top{padding:10px 16px}.top .r{display:none}}
+@media(max-width:600px){.mods,.grid3{grid-template-columns:1fr}main{padding:22px 16px 72px}}
+</style></head>
+<body>
+<div class="app">
+<aside>
+ <div class="bar0"><a class="brand" href="#home"><img class="logo" src="icon.svg" alt="" width="28" height="28">Working with AI</a><button class="btn menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="drawer">Menu</button></div>
+ <div id="drawer">
+ <div class="pbox"><b id="pt">0 of 0</b> lessons complete<div class="tr"><i id="pbar" style="width:0"></i></div><small id="sync"></small></div>
+ <nav id="nav"></nav>
+ <div id="inst"></div>
+ </div>
+</aside>
+<div>
+ <div class="top" id="top"></div>
+ <main id="main"><p>Loading your school…</p></main>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="content.js"></script>
+<script src="sync.js"></script>
+<script>
+{
+const D = window.SCHOOL;
+if (!D) { document.getElementById('main').innerHTML = '<h1>Content didn’t load</h1><p class="lede">content.js is missing next to this page.</p>'; throw new Error('no content'); }
+// ---------- icons (Lucide shapes) ----------
+const P = {
+ home:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ news:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ prompting:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+ inside:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+ context:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+ verify:'<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+ agents:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ cost:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+ auto:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+ safety:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ think:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+ money:'<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+ star:'<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>',
+ rhythm:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ quiz:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+ builder:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2.1 2.1 0 1 1 3 3L12 15l-4 1 1-4Z"/>',
+ checker:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ templates:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ features:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+ numbers:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+ plan:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/>',
+ glossary:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+ cap:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>', right:'<path d="m9 18 6-6-6-6"/>', left:'<path d="m15 18-6-6 6-6"/>',
+ play:'<path d="M6 3l14 9-14 9z"/>', clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>', device:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+ warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>', redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
+};
+const I = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.glossary}</svg>`;
+const MI = m => P[m.icon] ? m.icon : P[m.id] ? m.id : 'glossary';
+
+
+const U = Object.assign({
+  headline: 'Get more from AI, with less redoing',
+  startHint: 'Start anywhere. The first module changes your results fastest.',
+  anatomy: ['The sign-up form loses people on step 2. Most of our users are on phones.', 'Done means: step 2 fits on one phone screen; the error text says what to fix.', "Don't touch: the payment step, the database.", 'Show me: a phone screenshot before you finish.', 'Stop when: I approve it, or after 2 rounds ask me.'],
+  builder: {what: 'The sign-up form loses people on step 2. Most users are on phones.', done: 'Step 2 fits on one phone screen; each error says what to fix.', dont: 'The payment step, the database.'},
+  tryChips: ['make it perfect', 'keep going', 'clean it up', 'fix it'],
+  updateHint: 'Ask your AI to “update my AI school” every week or two. It reads your newest sessions, adds lessons and examples, and rebuilds this page. Your progress is kept.',
+  numbersTitle: 'Your prompting habits', numbersLede: 'Counted from your own messages. The lessons start with the habits that cost you the most rework.',
+  numbersNote: 'Counts come from word matching on your own messages after automatic messages were removed.',
+  featuresNote: 'Buttons and shortcuts leave no text in your logs, so 0 means “never typed”, not “never used”.',
+  note: null
+}, D.ui || {});
+const MODS = D.modules;
+const ALL = MODS.flatMap((m, mi) => m.lessons.map((l, li) => ({...l, m, mi, li})));
+const BYID = Object.fromEntries(ALL.map(l => [l.id, l]));
+// ---------- state: localStorage first, then synced across devices ----------
+const KEY = 'aicoach.v1';
+let S = {done:[], quiz:null, weeks:{}, alert:false, draft:{}, last:null, at:0};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) S = Object.assign(S, s); } catch(e) {}
+S.done = [...new Set((S.done || []).map(x => typeof x === 'number' ? 'p' + x : x))];
+S.draft = S.draft || {}; S.weeks = S.weeks || {};
+for (const k of Object.keys(S.draft)) if (/^\d+$/.test(k)) { S.draft['p' + k] = S.draft[k]; delete S.draft[k]; }
+const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} window.schoolSync && schoolSync.push(); };
+try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (q, r=document) => r.querySelector(q);
+const toast = m => { const t = $('#toast'); t.innerHTML = I('check') + esc(m); t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1600); };
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); return true; } catch(e) { toast('Select the text and copy it'); return false; } }
+// lesson text is trusted (written by Claude): paragraphs, "- " bullets, **bold**, <code>
+const inl = s => s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+const md = src => String(src).trim().split(/\n\s*\n/).map(b => { const L = b.split('\n'); return L.every(l => /^- /.test(l)) ? '<ul>' + L.map(l => '<li>' + inl(l.slice(2)) + '</li>').join('') + '</ul>' : '<p>' + inl(L.join(' ')) + '</p>'; }).join('');
+const doneN = () => S.done.filter(id => BYID[id]).length;
+const modDone = m => m.lessons.filter(l => S.done.includes(l.id)).length;
+const nextLesson = () => ALL.find(l => !S.done.includes(l.id));
+const mins = m => m.lessons.reduce((a, l) => a + (l.min || 4), 0);
+const cap = v => v[0].toUpperCase() + v.slice(1);
+
+// ---------- prompt checker ----------
+const CHECKS = [
+ {name:'Done means', re:/(done (means|when)|should (be|look|have)|must|so that i can|expected|acceptance|checks?:|i can (see|do|tap)|passes)/i, tip:'Add “Done means:” with 2–3 things you could check.'},
+ {name:'The why', re:/(because|so that|so users|so i can|matters|the reason|needs? to|for (customers|users|people))/i, tip:'Say why it matters, so the AI can make good small choices.'},
+ {name:'Limits', re:/(don'?t touch|do not|don'?t change|never|only change|keep|leave .* alone|off limits|without)/i, tip:'Say what must keep working or is off limits (“Don’t touch: …”).'},
+ {name:'Show me', re:/(show me|screenshot|before and after|side by side|mockup|table|summary|report|morning note|plan first|\/plan)/i, tip:'Say what you want to see at the end (screenshot, table, 5-line summary).'},
+ {name:'Stop when', re:/(stop (when|at|if|after)|at most|until|hours?|minutes|fails? twice|then wait|wait for|goal is met|i approve)/i, tip:'Give it an end: goal met, 2 failed tries, or a time limit.'},
+ {name:'Picture or reference', re:/(attached|screenshot|image|photo|\[.*\]|like (apple|magic ?plan|this)|@\S+|reference|sample)/i, tip:'For anything visual, attach a screenshot or name a reference.'}
+];
+const VAGUE = D.vague || [['perfect','name 2–3 checks instead'],['everything','name the parts'],['fix it','say what “fixed” looks like'],['make it better','say better how'],['professional','attach a reference'],['sleek','attach a reference'],['clean up','say what to remove or move'],['clean it up','say what to remove or move'],['amateur','attach a reference'],['all of it','name the parts'],['100%','name the check'],['keep going','add a stop condition'],['try again','say what to change first'],['whatever you','list what it may and may not do'],['every single','name what matters']];
+function scoreOf(t) { t = t.trim(); return t ? CHECKS.filter(c => c.re.test(t)).length : 0; }
+function renderCheck(el, text) {
+  const t = text.trim();
+  const res = CHECKS.map(c => ({...c, ok: t.length > 0 && c.re.test(t)}));
+  const vague = VAGUE.filter(([w]) => t.toLowerCase().includes(w));
+  const score = res.filter(r => r.ok).length;
+  const label = !t ? 'Type or paste a prompt' : score >= 5 ? 'Strong prompt' : score >= 3 ? 'Good start' : 'Needs more';
+  el.innerHTML = `<div class="score"><b>${label}</b><span>${score} of 6</span></div><div class="meter"><i style="width:${score/6*100}%"></i></div>
+   <ul class="checks">${res.map(r => `<li class="${r.ok ? 'ok' : ''}"><span class="ci">${r.ok ? I('check') : ''}</span><span>${esc(r.name)}${r.ok || !t ? '' : `<small>${esc(r.tip)}</small>`}</span></li>`).join('')}</ul>
+   ${vague.length ? `<div class="vague">Vague words: ${vague.map(([w, f]) => `<mark>${esc(w)}</mark> ${esc(f)}`).join(' · ')}</div>` : ''}`;
+}
+
+// ---------- sidebar and top bar ----------
+function renderNav(cur) {
+  const curL = BYID[cur.replace(/^l-/, '')];
+  const curM = curL ? curL.m.id : cur.replace(/^m-/, '');
+  const it = (id, ic, label, cnt, full) => `<a class="${cur === id || (id === 'm-' + curM) ? 'on' : ''}" href="#${id}">${I(ic)}${esc(label)}${cnt ? `<span class="n${full ? ' full' : ''}">${cnt}</span>` : ''}</a>`;
+  let h = it('home', 'home', 'Overview') + it('news', 'news', 'What’s new');
+  h += '<p>Modules</p>';
+  MODS.forEach(m => {
+    const d = modDone(m);
+    h += it('m-' + m.id, MI(m), m.t, d + '/' + m.lessons.length, d === m.lessons.length);
+    if (m.id === curM) h += '<div class="sub">' + m.lessons.map(l => `<a class="${cur === 'l-' + l.id ? 'on' : ''} ${S.done.includes(l.id) ? 'dn' : ''}" href="#l-${l.id}">${esc(l.t)}</a>`).join('') + '</div>';
+  });
+  h += '<p>Practice</p>' + it('quiz', 'quiz', 'Which prompt is better?') + it('builder', 'builder', 'Prompt builder') + it('checker', 'checker', 'Prompt checker');
+  h += '<p>Toolkit</p>' + it('templates', 'templates', 'Templates') + it('features', 'features', 'Features to try') + it('numbers', 'numbers', 'Your numbers') + it('plan', 'plan', '4-week plan') + it('glossary', 'glossary', 'Glossary');
+  $('#nav').innerHTML = h;
+  const d = doneN();
+  $('#pt').textContent = d + ' of ' + ALL.length;
+  $('#pbar').style.width = (d / ALL.length * 100) + '%';
+}
+function renderTop(crumbs, prev, next) {
+  $('#top').innerHTML = crumbs.map((c, i) => i < crumbs.length - 1 ? `<a href="${c[1]}">${esc(c[0])}</a>${I('right')}` : `<b>${esc(c[0])}</b>`).join('') +
+   `<div class="r">${prev ? `<a class="btn" href="${prev}">${I('left')}Previous</a>` : ''}${next ? `<a class="btn" href="${next}">Next${I('right')}</a>` : ''}</div>`;
+}
+
+// ---------- views ----------
+const V = {};
+const banner = () => D.alert && S.alert !== D.alert.id ? `<div class="banner"><span class="ico">${I('warn')}</span><div><b>${esc(D.alert.title)}</b><p>${esc(D.alert.text)}</p></div><button class="btn" type="button" id="alertDone">${I('check')}Done</button></div>` : '';
+V.home = () => { const nx = nextLesson(); const d = doneN(); const tot = ALL.reduce((a, l) => a + (l.min || 4), 0); renderTop([['Overview']]); return `
+ ${banner()}
+ <div class="hero">
+  <div class="card"><span class="tag">${I('cap')}Your AI school</span><h1>${esc(U.headline)}</h1>
+   <p class="lede">${MODS.length} modules of short lessons, each 3–7 minutes. Every example comes from your own prompts, and every lesson ends with one thing to try today. One lesson a day, or a module a week.</p>
+   <div class="stats"><div><b>${ALL.length}</b><span>lessons</span></div><div><b>${Math.round(tot / 60 * 10) / 10} h</b><span>total, in small pieces</span></div><div><b>${D.stats.prompts.toLocaleString()}</b><span>prompts analyzed</span></div><div><b>${D.updated.replace(/ 20\d\d$/, '')}</b><span>last updated</span></div></div></div>
+  <div class="card cont"><small>${d ? 'Continue where you left off' : 'Start here'}</small>
+   ${nx ? `<b>${esc(nx.t)}</b><span>${esc(nx.m.t)} · lesson ${nx.li + 1} of ${nx.m.lessons.length} · ${nx.min} min</span>` : '<b>You finished every lesson.</b><span>Ask your AI to update your school for new ones.</span>'}
+   ${nx ? `<div class="upn">${ALL.slice(ALL.indexOf(nx) + 1).filter(l => !S.done.includes(l.id)).slice(0, 3).map(l => `<a href="#l-${l.id}"><span>${esc(l.t)}</span><em>${l.min} min</em></a>`).join('')}</div>` : ''}
+   <div class="tr" style="margin-top:auto"><i style="width:${d / ALL.length * 100}%"></i></div>
+   <div class="foot"><span>${d} of ${ALL.length} done</span>${nx ? `<a class="btn acc lg" href="#l-${nx.id}">${d ? 'Continue' : 'Start lesson 1'}${I('right')}</a>` : ''}</div></div>
+ </div>
+ <div class="sec"><div><h2>Modules</h2><p>${esc(U.startHint)}</p></div></div>
+ <div class="mods">${MODS.map((m, i) => `<a class="mod ${m.star ? 'star' : ''}" href="#m-${m.id}"><div class="tp"><span class="mi">${I(MI(m))}</span><small>${m.lessons.length} lessons · ${mins(m)} min</small></div><b>${i + 1}. ${esc(m.t)}</b><span>${esc(m.blurb)}</span><div class="tr"><i style="width:${modDone(m) / m.lessons.length * 100}%"></i></div></a>`).join('')}</div>
+ <div class="sec"><div><h2>The one shape to remember</h2><p>Hover a part to see where it sits in a real prompt.</p></div></div>
+ <div class="card shape" id="anat">
+  <div class="l">
+   ${U.anatomy.map((x, i) => `<div data-p="${i}">${esc(x)}</div>`).join('')}
+  </div>
+  <ol>
+   <li data-p="0"><div><b>What and why</b><span>Your own words, plus why it matters.</span></div></li>
+   <li data-p="1"><div><b>Done means</b><span>2–3 things you can check.</span></div></li>
+   <li data-p="2"><div><b>Don’t touch</b><span>What must keep working, what costs money.</span></div></li>
+   <li data-p="3"><div><b>Show me</b><span>Screenshot, before and after, table, short summary.</span></div></li>
+   <li data-p="4"><div><b>Stop when</b><span>Goal met, 2 failed tries, or a time limit.</span></div></li>
+  </ol>
+ </div>
+ <div class="half" style="margin-top:14px">
+  <div class="card"><h2>What you already do well</h2><div class="list" style="margin-top:12px">${D.strengths.map(([h, q]) => `<div><b>${esc(h)}</b><span class="muted">${esc(q)}</span></div>`).join('')}</div></div>
+  <div class="card">${U.note ? `<h2>${esc(U.note.title)}</h2><p class="muted" style="margin:10px 0 0">${esc(U.note.text)}</p><hr>` : ''}<h2>Keeping this current</h2><p class="muted" style="margin:10px 0 0">${esc(U.updateHint)}</p></div>
+ </div>`; };
+
+V.module = id => { const i = MODS.findIndex(m => m.id === id); const m = MODS[i]; const nx = m.lessons.find(l => !S.done.includes(l.id)) || m.lessons[0];
+ renderTop([['Overview', '#home'], [m.t]], i > 0 ? '#m-' + MODS[i-1].id : '', i < MODS.length - 1 ? '#m-' + MODS[i+1].id : ''); return `
+ <div class="head"><div><span class="tag">${I(MI(m))}Module ${i + 1} of ${MODS.length} · ${m.lessons.length} lessons · ${mins(m)} min</span><h1>${esc(m.t)}</h1><p class="lede">${esc(m.blurb)}</p></div>
+  <a class="btn acc lg" href="#l-${nx.id}">${modDone(m) ? 'Continue' : 'Start module'}${I('right')}</a></div>
+ <div class="lrows">${m.lessons.map((l, j) => { const dn = S.done.includes(l.id); return `<a class="lrow" href="#l-${l.id}"><span class="num ${dn ? 'dn' : ''}">${dn ? I('check') : j + 1}</span><div><b>${esc(l.t)}</b><span>${esc(l.short)}</span></div><em>${l.min} min</em>${I('right')}</a>`; }).join('')}</div>`; };
+
+const STEPS = { rewrite:['The idea','What you sent','Better version','Your turn'], idea:['The idea','Your example','Try it','Quick check'] };
+let LS = {};  // per-lesson step progress for this visit
+function stepsHTML(l) { const names = STEPS[l.kind === 'rewrite' ? 'rewrite' : 'idea']; const d = [true, true, !!LS.s3, !!LS.s4]; const cur = d.indexOf(false);
+  return `<div class="steps">${names.map((n, k) => `<a href="#" data-go="st${k + 1}" class="${d[k] ? 'd' : ''} ${k === cur ? 'c' : ''}"><i>${d[k] ? '✓' : k + 1}</i>${n}</a>`).join('')}</div>`; }
+const mcqHTML = l => (l.check || []).map((c, k) => `<div class="mcq" data-k="${k}"><p class="q">${esc(c.q)}</p>${c.o.map((o, n) => `<button class="opt" type="button" data-n="${n}"><kbd>${'ABCD'[n]}</kbd>${esc(o)}</button>`).join('')}<p class="why">${esc(c.why)}</p></div>`).join('');
+
+V.lesson = id => { const l = BYID[id]; const done = S.done.includes(id); const pos = ALL.indexOf(l); const prev = ALL[pos - 1], next = ALL[pos + 1];
+ renderTop([[l.m.t, '#m-' + l.m.id], [l.t]], prev ? '#l-' + prev.id : '', next ? '#l-' + next.id : '');
+ const head = `<div class="head"><div><span class="tag">${I('clock')}Lesson ${l.li + 1} of ${l.m.lessons.length} · ${l.min} min</span><h1>${esc(l.t)}</h1><p class="lede">${esc(l.short)}</p></div>
+  <button class="btn ${done ? '' : 'acc'} lg" type="button" id="markDone">${done ? I('check') + 'Done' : 'Mark done'}</button></div><div id="steps">${stepsHTML(l)}</div>`;
+ let body;
+ if (l.kind === 'rewrite') body = `<div class="grid2"><div class="card body">
+   <h2 id="st1">The idea</h2><p>${esc(l.principle)}</p>
+   <hr><h2 id="st2">What you sent</h2>${l.quotes.map(([q, w]) => `<div class="quote"><div><q>${esc(q)}</q><small>${esc(w)}</small></div></div>`).join('')}
+   <div class="quote cost"><div><span class="note" style="margin:0;color:var(--ink)">${esc(l.cost)}</span></div></div>
+   <p style="margin-top:16px"><strong>Remember:</strong> ${esc(l.win)}</p></div>
+  <div class="side">
+   <div class="card" id="st3"><p class="ct">${I('eye')}The better version</p><p>Try to picture it yourself first, then reveal.</p>
+    <button class="btn pri" type="button" id="reveal">${I('eye')}Reveal</button><div class="reveal" id="betterBox"><pre class="code">${esc(l.better)}</pre><button class="btn" type="button" id="copyBetter">${I('copy')}Copy</button></div></div>
+   <div class="card" id="st4"><p class="ct">${I('builder')}Your turn</p><p>Rewrite this the better way. It scores as you type.</p><div class="quote" style="margin-top:0"><div><q>${esc(l.task)}</q></div></div>
+    <textarea id="tryBox" rows="6" placeholder="Your rewrite…">${esc(S.draft[id] || '')}</textarea><div id="tryRes" style="margin-top:12px"></div></div>
+  </div></div>`;
+ else body = `<div class="grid2"><div class="card body">
+   <h2 id="st1">The idea</h2>${md(l.idea)}
+   ${l.ex ? `<hr><h2 id="st2">Your example</h2><div class="quote ${l.ex.plain ? 'plain' : ''}"><div><q>${esc(l.ex.q)}</q><small>${esc(l.ex.w)}</small><span class="note">${esc(l.ex.note)}</span></div></div>` : ''}</div>
+  <div class="side">
+   <div class="card" id="st3"><p class="ct">${I('play')}Try it</p><p>${l.do.text}</p>${l.do.prompt ? `<pre class="code">${esc(l.do.prompt)}</pre><button class="btn pri" type="button" id="copyDo">${I('copy')}Copy prompt</button>` : `<button class="btn" type="button" id="tryDone">${I('check')}I’ve picked mine</button>`}</div>
+   <div class="card" id="st4"><p class="ct">${I('check')}Quick check</p>${mcqHTML(l)}</div>
+  </div></div>`;
+ return head + body + `<div class="pager">${prev ? `<a class="btn" href="#l-${prev.id}">${I('left')}${esc(prev.t)}</a>` : '<span></span>'}${next ? `<button class="btn acc lg" type="button" id="doneNext">${done ? 'Next' : 'Done, next lesson'}: ${esc(next.t)}${I('right')}</button>` : `<a class="btn acc lg" href="#quiz">Take the quiz${I('right')}</a>`}</div>`; };
+
+let Q = {i:0, picks:[]};
+V.quiz = () => { const QZ = D.quiz; renderTop([['Practice'], ['Which prompt is better?']]);
+ if (Q.i >= QZ.length) { const sc = Q.picks.filter(Boolean).length; return `
+ <div class="head"><div><span class="tag">${I('quiz')}Practice</span><h1>${sc} of ${QZ.length} right</h1><p class="lede">${sc >= QZ.length - 1 ? 'You can spot a strong prompt. Now write them: try the builder.' : sc >= QZ.length * .6 ? 'Good eye. Revisit the lessons for the ones you missed.' : 'Worth a second pass through the lessons, then try again.'}</p></div>
+  <div class="row"><button class="btn" type="button" id="qAgain">${I('redo')}Take it again</button><a class="btn acc" href="#builder">Open the builder${I('right')}</a></div></div>
+ <div class="qbar">${Q.picks.map(p => `<i class="${p ? 'c' : 'w'}"></i>`).join('')}</div>
+ <div class="lrows">${QZ.map((q, i) => { const L = BYID[q.l]; return `<a class="lrow" href="${L ? '#l-' + L.id : '#quiz'}"><span class="num ${Q.picks[i] ? 'dn' : ''}">${Q.picks[i] ? I('check') : I('x')}</span><div><b>${L ? esc(L.t) : 'Question ' + (i + 1)}</b><span>${esc(q.why)}</span></div><em>${Q.picks[i] ? 'Right' : 'Missed'}</em>${I('right')}</a>`; }).join('')}</div>`; }
+ const q = QZ[Q.i], L = BYID[q.l]; return `
+ <div class="head"><div><span class="tag">${I('quiz')}Question ${Q.i + 1} of ${QZ.length}${S.quiz != null ? ' · best ' + S.quiz + '/' + QZ.length : ''}</span><h1>Which prompt is better?</h1><p class="lede">Pick the one more likely to get it right the first time.</p></div></div>
+ <div class="qbar">${QZ.map((_, i) => `<i class="${i < Q.i ? (Q.picks[i] ? 'c' : 'w') : i === Q.i ? 'cur' : ''}"></i>`).join('')}</div>
+ <div class="qopts">${['a','b'].map(k => `<button class="qopt" type="button" data-k="${k}"><kbd>${k.toUpperCase()}</kbd><span>${esc(q[k]).replace(/\n/g,'<br>')}</span></button>`).join('')}</div>
+ <div class="card qwhy" id="qwhy"><div><b id="qres"></b><p class="muted" style="margin:4px 0 0">${esc(q.why)} ${L ? `<a href="#l-${L.id}" style="color:var(--acc2);font-weight:500">Lesson: ${esc(L.t)}</a>` : ''}</p></div><button class="btn acc" type="button" id="qNext">${Q.i + 1 < QZ.length ? 'Next question' : 'See my score'}${I('right')}</button></div>`; };
+
+const BF0 = [['what','What do you want, and why?','in your own words',''],['done','Done means','2–3 things you can check',''],['dont','Don’t touch','what must keep working or costs money','']];
+const BF = BF0.map(f => [f[0], f[1], f[2], (U.builder || {})[f[0]] || f[3]]);
+const SHOW = ['a screenshot on my phone','before and after','the plan first, then wait for my OK','2 mockups first','a 5-line summary','a table of results'];
+const STOP = ['I approve it','the same thing fails twice','2 hours have passed','the goal is met'];
+V.builder = () => { renderTop([['Practice'], ['Prompt builder']]); const d = S.draft.b || {}; const on = (a, v) => (d[a] || []).includes(v); const chips = (g, arr) => arr.map(v => `<button type="button" class="chip" data-g="${g}" data-v="${esc(v)}" aria-pressed="${on(g, v)}">${esc(cap(v))}</button>`).join(''); return `
+ <div class="head"><div><span class="tag">${I('builder')}Practice</span><h1>Prompt builder</h1><p class="lede">Fill in the parts for your next real request. The finished prompt builds itself on the right.</p></div></div>
+ <div class="grid2"><div class="card">
+  ${BF.map(([k, l, s, ph]) => `<div class="field"><label for="b-${k}">${l}<span>${s}</span></label><textarea id="b-${k}" data-b="${k}" rows="${k === 'what' ? 3 : 2}" placeholder="${esc(ph)}">${esc(d[k] || '')}</textarea></div>`).join('')}
+  <div class="field"><label>Show me<span>pick any</span></label><div class="chips">${chips('show', SHOW)}</div></div>
+  <div class="field"><label>Stop when<span>pick any</span></label><div class="chips">${chips('stop', STOP)}</div></div>
+  <div class="field"><label>Picture</label><div class="chips"><button type="button" class="chip" data-g="pic" data-v="yes" aria-pressed="${on('pic','yes')}">I’m attaching a screenshot or reference</button></div></div>
+  
+ </div>
+ <div class="side"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><p class="ct" style="margin:0">${I('templates')}Your prompt</p><div class="row"><button class="btn" type="button" id="bClear">Clear</button><button class="btn acc" type="button" id="bCopy">${I('copy')}Copy</button></div></div><pre class="code" id="bOut" style="min-height:200px;margin:0"></pre></div>
+ <div class="card" id="bScore"></div></div></div>`; };
+function buildText() { const d = S.draft.b || {}; const L = [];
+  if ((d.pic || []).length) L.push('[screenshot attached]');
+  if (d.what) L.push(d.what.trim());
+  if (d.done) L.push('Done means: ' + d.done.trim());
+  if (d.dont) L.push("Don't touch: " + d.dont.trim());
+  if ((d.show || []).length) L.push('Show me: ' + d.show.join('; ') + '.');
+  if ((d.stop || []).length) L.push('Stop when: ' + d.stop.join(', or ') + '.');
+  return L.join('\n'); }
+
+V.checker = () => { renderTop([['Practice'], ['Prompt checker']]); return `
+ <div class="head"><div><span class="tag">${I('checker')}Practice</span><h1>Prompt checker</h1><p class="lede">Paste a prompt before you send it. It looks for the six parts that saved you the most rework, and flags words the AI can’t act on.</p></div></div>
+ <div class="grid2"><div class="card"><textarea id="ckBox" rows="14" placeholder="Paste or type a prompt…">${esc(S.draft.ck || '')}</textarea>
+  <div class="row" style="margin-top:12px"><span class="muted" style="font-size:13.5px">Try one of yours:</span>${U.tryChips.map(s => `<button class="chip" type="button" data-try="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+  <div class="side"><div class="card" id="ckRes"></div><p class="muted" style="font-size:13px;margin:0">The checker matches words and phrases. Whether your checks are the right ones is still your call.</p></div></div>`; };
+
+V.templates = () => { renderTop([['Toolkit'], ['Templates']]); return `
+ <div class="head"><div><span class="tag">${I('templates')}Toolkit</span><h1>Templates</h1><p class="lede">Copy, fill in the angle brackets, send.</p></div></div>
+ <div class="half">${D.templates.map(([h, t], i) => `<div class="card tpl"><div class="row"><h3 style="margin:0">${esc(h)}</h3><button class="btn" type="button" data-tpl="${i}">${I('copy')}Copy</button></div><pre>${esc(t)}</pre></div>`).join('')}</div>`; };
+V.features = () => { renderTop([['Toolkit'], ['Features to try']]); return `
+ <div class="head"><div><span class="tag">${I('features')}Toolkit</span><h1>Features to try</h1><p class="lede">Things your AI tools can do that you rarely or never use. Orange badges mean you’ve never typed it.</p></div></div>
+ <div class="grid3">${D.tools.map(t => `<div class="card tc"><span class="badge ${t.used === '0' ? 'z' : ''}">Times typed: ${esc(t.used)}</span><h3 style="margin:0">${esc(t.n)}</h3><p>${esc(t.when)}</p><p class="muted">${t.how}</p><div class="try"><b>Try:</b> ${esc(t.tr)}</div></div>`).join('')}</div>
+ <p class="muted" style="font-size:13px;margin-top:18px">${esc(U.featuresNote)}</p>`; };
+V.numbers = () => { renderTop([['Toolkit'], ['Your numbers']]); const mx = Math.max(...D.nums.map(n => n[1])); return `
+ <div class="head"><div><span class="tag">${I('numbers')}Updated ${esc(D.updated)}</span><h1>${esc(U.numbersTitle)}</h1><p class="lede">${esc(U.numbersLede)}</p></div></div>
+ <div class="card"><div class="stats" style="margin:0;border:0;padding:0">${(U.statTiles || [[D.stats.prompts.toLocaleString(),'your prompts'],[D.stats.sessions,'sessions'],[D.stats.median,'median characters per prompt'],[D.stats.lateShare,'prompts sent midnight–5 AM']]).map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('')}</div></div>
+ <div class="card" style="margin-top:14px"><h2 style="margin-bottom:16px">How often each habit showed up</h2><div class="bars">${D.nums.map(([l, v, y]) => `<div class="bar"><span>${esc(l)}</span><div class="b"><i class="${y}" style="width:${Math.max(.8, v / mx * 100)}%"></i></div><b>${v}</b></div>`).join('')}</div></div>
+ <p class="muted" style="font-size:13px;margin-top:14px">${esc(U.numbersNote)}</p>`; };
+V.plan = () => { renderTop([['Toolkit'], ['4-week plan']]); return `
+ <div class="head"><div><span class="tag">${I('plan')}Toolkit</span><h1>Four-week plan</h1><p class="lede">One habit a week, so it sticks. Your ticks sync with your progress.</p></div></div>
+ <div class="half">${D.weeks.map(([w, h, items], wi) => { const c = items.filter((_, i) => S.weeks[wi + '-' + i]).length; return `<div class="card week"><span class="tag">${esc(w)}</span><h3 style="margin:10px 0 8px">${esc(h)}<span class="muted" style="font-weight:400">${c}/${items.length}</span></h3>${items.map((it, i) => `<label><input type="checkbox" data-w="${wi}-${i}" ${S.weeks[wi + '-' + i] ? 'checked' : ''}><span>${esc(it)}</span></label>`).join('')}</div>`; }).join('')}</div>`; };
+V.glossary = () => { renderTop([['Toolkit'], ['Glossary']]); return `<div class="head"><div><span class="tag">${I('glossary')}Toolkit</span><h1>Glossary</h1><p class="lede">Every term in this school, in plain words.</p></div></div><div class="card"><dl class="gl">${D.glossary.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></div>`; };
+V.news = () => { renderTop([['What’s new']]); return `<div class="head"><div><span class="tag">${I('news')}Last updated ${esc(D.updated)}</span><h1>What’s new</h1><p class="lede">Each update adds an entry here.</p></div></div><div class="card">${D.updates.map(u => `<div class="news"><span class="muted">${esc(u.date)}</span><div><h3 style="margin:0">${esc(u.title)}</h3><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div></div>`).join('')}</div>`; };
+
+// ---------- router ----------
+let CUR = '', LID = null;
+function route(keep) {
+  const h = decodeURIComponent((location.hash || '#home').slice(1));
+  let html, cur = h, lid = null;
+  if (h.startsWith('l-') && BYID[h.slice(2)]) { lid = h.slice(2); if (lid !== LID) LS = {}; html = V.lesson(lid); if (S.last !== lid) { S.last = lid; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} } }
+  else if (h.startsWith('m-') && MODS.some(m => m.id === h.slice(2))) html = V.module(h.slice(2));
+  else if (V[h] && h !== 'lesson' && h !== 'module') html = V[h]();
+  else { html = V.home(); cur = 'home'; }
+  CUR = cur; LID = lid;
+  $('#main').innerHTML = '<div class="view">' + html + '</div>';
+  renderNav(cur); if (keep !== true) window.scrollTo(0, 0); wire(cur, lid);
+}
+function wire(cur, lid) {
+  const main = $('#main');
+  const on = (sel, fn) => { const e = $(sel); if (e) e.onclick = fn; };
+  on('#alertDone', () => { S.alert = D.alert.id; save(); route(true); });
+  const anat = $('#anat');
+  if (anat) anat.querySelectorAll('[data-p]').forEach(e => { const set = v => anat.querySelectorAll('[data-p="' + e.dataset.p + '"]').forEach(x => x.classList.toggle('hl', v)); e.onmouseenter = () => set(true); e.onmouseleave = () => set(false); });
+  if (lid) { const l = BYID[lid];
+    const steps = () => { $('#steps').innerHTML = stepsHTML(l); $('#steps').querySelectorAll('[data-go]').forEach(a => a.onclick = ev => { ev.preventDefault(); const t = document.getElementById(a.dataset.go); t && t.scrollIntoView({behavior:'smooth', block:'start'}); }); };
+    steps();
+    on('#reveal', () => { $('#betterBox').classList.add('on'); $('#reveal').remove(); LS.s3 = true; steps(); });
+    on('#copyBetter', () => copy(l.better));
+    on('#copyDo', async () => { await copy(l.do.prompt); LS.s3 = true; steps(); });
+    on('#tryDone', () => { LS.s3 = true; steps(); toast('Nice'); });
+    const tb = $('#tryBox'); if (tb) { const f = () => { renderCheck($('#tryRes'), tb.value); const ok = scoreOf(tb.value) >= 5; if (ok !== !!LS.s4) { LS.s4 = ok; steps(); } }; tb.oninput = () => { f(); S.draft[lid] = tb.value; save(); }; f(); }
+    main.querySelectorAll('.mcq').forEach(box => { const c = l.check[+box.dataset.k]; box.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (box.classList.contains('ans')) return; box.classList.add('ans'); box.querySelectorAll('.opt').forEach(x => { if (+x.dataset.n === c.a) x.classList.add('ok'); else if (x === b) x.classList.add('no'); }); if ([...main.querySelectorAll('.mcq')].every(m => m.classList.contains('ans'))) { LS.s4 = true; steps(); } }); });
+    on('#markDone', () => { const i = S.done.indexOf(lid); i < 0 ? S.done.push(lid) : S.done.splice(i, 1); save(); if (i < 0) toast('Lesson done'); route(true); });
+    on('#doneNext', () => { if (!S.done.includes(lid)) { S.done.push(lid); save(); } location.hash = 'l-' + ALL[ALL.indexOf(l) + 1].id; });
+  }
+  main.querySelectorAll('.qopt').forEach(b => b.onclick = () => { if (Q.answered) return; Q.answered = true; const q = D.quiz[Q.i]; const ok = b.dataset.k === q.good; Q.picks[Q.i] = ok;
+    main.querySelectorAll('.qopt').forEach(x => { if (x.dataset.k === q.good) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+    $('#qres').textContent = ok ? 'Right.' : 'Not quite. ' + q.good.toUpperCase() + ' is better.'; $('#qwhy').classList.add('on'); $('#qNext').focus(); });
+  on('#qNext', () => { Q.i++; Q.answered = false; if (Q.i >= D.quiz.length) { S.quiz = Math.max(S.quiz ?? 0, Q.picks.filter(Boolean).length); save(); } route(); });
+  on('#qAgain', () => { Q = {i:0, picks:[]}; route(); });
+  if (cur === 'builder') { S.draft.b = S.draft.b || {}; const upd = () => { const t = buildText(); $('#bOut').textContent = t || 'Start typing on the left…'; renderCheck($('#bScore'), t); save(); };
+    main.querySelectorAll('[data-b]').forEach(e => e.oninput = () => { S.draft.b[e.dataset.b] = e.value; upd(); });
+    main.querySelectorAll('.chip[data-g]').forEach(c => c.onclick = () => { const g = c.dataset.g, v = c.dataset.v; const a = S.draft.b[g] = S.draft.b[g] || []; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); c.setAttribute('aria-pressed', i < 0); upd(); });
+    on('#bCopy', () => copy(buildText())); on('#bClear', () => { S.draft.b = {}; save(); route(true); }); upd(); }
+  if (cur === 'checker') { const box = $('#ckBox'); const f = () => { renderCheck($('#ckRes'), box.value); S.draft.ck = box.value; save(); }; box.oninput = f; f();
+    main.querySelectorAll('[data-try]').forEach(c => c.onclick = () => { box.value = c.dataset.try; f(); box.focus(); }); }
+  main.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => copy(D.templates[+b.dataset.tpl][1]));
+  main.querySelectorAll('[data-w]').forEach(c => c.onchange = () => { S.weeks[c.dataset.w] = c.checked; save(); route(true); });
+}
+addEventListener('hashchange', () => { $('aside').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); route(); });
+$('#menuBtn').onclick = () => { const o = $('aside').classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded', o); };
+route();
+
+// ---------- sync across devices, then the desktop-app button ----------
+const syncEl = $('#sync');
+const setSync = t => { syncEl.innerHTML = I(t === 'Synced' ? 'cloud' : 'device') + (t === 'Synced' ? 'Synced across your devices' : 'Saved on this device'); };
+setSync('Saved on this device');
+const typing = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT'); };
+window.schoolSync && schoolSync.start({
+  get: () => S,
+  set: merged => { const before = JSON.stringify(S); S = Object.assign(S, merged); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} if (JSON.stringify(S) !== before && !typing()) route(true); },
+  status: setSync
+});
+(async () => { try {
+  if (!window.claude || !window.claude.use) return;
+  const dk = await window.claude.use('desktop');
+  if (!dk || dk.fs || !dk.install) return;
+  const st = await dk.install.state();
+  if (st !== 'available' && st !== 'installed') return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn install';
+  b.innerHTML = I(st === 'installed' ? 'device' : 'download') + (st === 'installed' ? 'Open the desktop app' : 'Install as a desktop app');
+  b.onclick = () => st === 'installed' ? dk.install.open && dk.install.open() : dk.install.request();
+  $('#inst').appendChild(b);
+} catch(e) {} })();
+}
+</script>
+</body></html>

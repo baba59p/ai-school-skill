@@ -1,0 +1,4 @@
+data/
+out/
+*.local.*
+node_modules/
