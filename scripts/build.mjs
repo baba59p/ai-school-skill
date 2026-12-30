@@ -19,7 +19,7 @@ if (!fs.existsSync(path.join(SITE, 'content.js'))) { console.error(`No ${path.jo
 // Use the school's own title (SCHOOL.ui.title) in the browser tab and the sidebar; unset keeps "Working with AI".
 let title = null;
 try { const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(SITE, 'content.js'), 'utf8'), ctx, { timeout: 2000 }); const t = ctx.window.SCHOOL?.ui?.title; if (typeof t === 'string' && t.trim()) title = t.trim().slice(0, 60).replace(/[<>&"]/g, ''); } catch (e) { console.error('content.js does not run: ' + e.message + ' (run validate.mjs)'); process.exit(1); }
-if (title) { const p = path.join(SITE, 'index.html'); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`).replace(/(<a class="brand"[^>]*>(?:<img[^>]*>)?)Working with AI<\/a>/, `$1${title}</a>`)); }
+if (title) { const p = path.join(SITE, 'index.html'); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`).replace(/(<a class="brand"[^>]*>(?:<img[^>]*>)?)Working with AI<\/a>/, (_, a) => `${a}${title}</a>`)); }
 if (!has('sample')) { const st = path.join(OUT, 'school.json'); let o = {}; try { o = JSON.parse(fs.readFileSync(st, 'utf8')); } catch {} const d = new Date(); o.lastUpdate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; fs.writeFileSync(st, JSON.stringify(o, null, 1)); }
 const url = pathToFileURL(path.join(SITE, 'index.html')).href;
 console.log(JSON.stringify({ site: SITE, open: url }));

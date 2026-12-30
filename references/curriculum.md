@@ -8,7 +8,7 @@ Before writing anything, know the learner:
 - `data/digest.md`: tools, projects, hours, prompt lengths, habit counts with examples, corrections right after an AI reply, longest and newest prompts.
 - `data/stats.json`: the same counts as numbers.
 - `data/own.jsonl`: every prompt, one JSON object per line (`id, src, project, session, ts, day, len, text, prev`). It can be tens of MB: search it (`grep -i`, `rg -i`, or a short Node filter) for a habit's wording; never load it whole.
-  - `ts` is an ISO time in UTC; `day` is the learner's local date (use it for labels). `approx: true` means only the day is known (Cursor and Grok logs keep no time per message). `ts: null` means no time at all (sessions Codex imported from another tool).
+  - `ts` is an ISO time in UTC; `day` is the learner's local date (use it for labels). `approx: true` means `day` is the session's last day and the hour is unknown (Cursor and Grok logs keep no time per message); a prompt from a session that ran several days may be older. `ts: null` means no time at all (sessions Codex imported from another tool).
   - `prev` is the end of the AI's reply just before the prompt. Read it before calling a prompt a habit: "try again" or "keep going" right after an error, a usage-limit notice or an interruption is the sensible reply, not a costly habit. Count only the ones that follow a finished AI answer.
 
 For each candidate topic, find 3+ real prompts that show it, and what it cost (a redo round, a correction, a repeated ask, a "try again"). A topic with no evidence in their data does not get a module. A topic with strong evidence gets a rewrite lesson built on their own words.

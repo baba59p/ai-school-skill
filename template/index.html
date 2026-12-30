@@ -292,6 +292,8 @@ S.done = [...new Set((S.done || []).map(x => typeof x === 'number' ? 'p' + x : x
 S.draft = S.draft || {}; S.weeks = S.weeks || {};
 for (const k of Object.keys(S.draft)) if (/^\d+$/.test(k)) { S.draft['p' + k] = S.draft[k]; delete S.draft[k]; }
 const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} window.schoolSync && schoolSync.push(); };
+// when each lesson tick, plan tick or draft last changed, so sync keeps the newest change (also an un-tick)
+const mark = k => { (S.t = S.t || {})[k] = Date.now(); };
 try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (q, r=document) => r.querySelector(q);
@@ -511,10 +513,10 @@ function wire(cur, lid) {
     on('#copyBetter', () => copy(l.better));
     on('#copyDo', async () => { await copy(l.do.prompt); LS.s3 = true; steps(); });
     on('#tryDone', () => { LS.s3 = true; steps(); toast('Nice'); });
-    const tb = $('#tryBox'); if (tb) { const f = () => { renderCheck($('#tryRes'), tb.value); const ok = scoreOf(tb.value) >= 5; if (ok !== !!LS.s4) { LS.s4 = ok; steps(); } }; tb.oninput = () => { f(); S.draft[lid] = tb.value; save(); }; f(); }
+    const tb = $('#tryBox'); if (tb) { const f = () => { renderCheck($('#tryRes'), tb.value); const ok = scoreOf(tb.value) >= 5; if (ok !== !!LS.s4) { LS.s4 = ok; steps(); } }; tb.oninput = () => { f(); S.draft[lid] = tb.value; mark('d-' + lid); save(); }; f(); }
     main.querySelectorAll('.mcq').forEach(box => { const c = l.check[+box.dataset.k]; box.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (box.classList.contains('ans')) return; box.classList.add('ans'); box.querySelectorAll('.opt').forEach(x => { if (+x.dataset.n === c.a) x.classList.add('ok'); else if (x === b) x.classList.add('no'); }); if ([...main.querySelectorAll('.mcq')].every(m => m.classList.contains('ans'))) { LS.s4 = true; steps(); } }); });
-    on('#markDone', () => { const i = S.done.indexOf(lid); i < 0 ? S.done.push(lid) : S.done.splice(i, 1); save(); if (i < 0) toast('Lesson done'); route(true); });
-    on('#doneNext', () => { if (!S.done.includes(lid)) { S.done.push(lid); save(); } location.hash = 'l-' + ALL[ALL.indexOf(l) + 1].id; });
+    on('#markDone', () => { const i = S.done.indexOf(lid); i < 0 ? S.done.push(lid) : S.done.splice(i, 1); mark('l-' + lid); save(); if (i < 0) toast('Lesson done'); route(true); });
+    on('#doneNext', () => { if (!S.done.includes(lid)) { S.done.push(lid); mark('l-' + lid); save(); } location.hash = 'l-' + ALL[ALL.indexOf(l) + 1].id; });
   }
   main.querySelectorAll('.qopt').forEach(b => b.onclick = () => { if (Q.answered) return; Q.answered = true; const q = D.quiz[Q.i]; const ok = b.dataset.k === q.good; Q.picks[Q.i] = ok;
     main.querySelectorAll('.qopt').forEach(x => { if (x.dataset.k === q.good) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
@@ -522,13 +524,13 @@ function wire(cur, lid) {
   on('#qNext', () => { Q.i++; Q.answered = false; if (Q.i >= D.quiz.length) { S.quiz = Math.max(S.quiz ?? 0, Q.picks.filter(Boolean).length); save(); } route(); });
   on('#qAgain', () => { Q = {i:0, picks:[]}; route(); });
   if (cur === 'builder') { S.draft.b = S.draft.b || {}; const upd = () => { const t = buildText(); $('#bOut').textContent = t || 'Start typing on the left…'; renderCheck($('#bScore'), t); save(); };
-    main.querySelectorAll('[data-b]').forEach(e => e.oninput = () => { S.draft.b[e.dataset.b] = e.value; upd(); });
-    main.querySelectorAll('.chip[data-g]').forEach(c => c.onclick = () => { const g = c.dataset.g, v = c.dataset.v; const a = S.draft.b[g] = S.draft.b[g] || []; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); c.setAttribute('aria-pressed', i < 0); upd(); });
-    on('#bCopy', () => copy(buildText())); on('#bClear', () => { S.draft.b = {}; save(); route(true); }); upd(); }
-  if (cur === 'checker') { const box = $('#ckBox'); const f = () => { renderCheck($('#ckRes'), box.value); S.draft.ck = box.value; save(); }; box.oninput = f; f();
-    main.querySelectorAll('[data-try]').forEach(c => c.onclick = () => { box.value = c.dataset.try; f(); box.focus(); }); }
+    main.querySelectorAll('[data-b]').forEach(e => e.oninput = () => { S.draft.b[e.dataset.b] = e.value; mark('d-b'); upd(); });
+    main.querySelectorAll('.chip[data-g]').forEach(c => c.onclick = () => { const g = c.dataset.g, v = c.dataset.v; const a = S.draft.b[g] = S.draft.b[g] || []; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); c.setAttribute('aria-pressed', i < 0); mark('d-b'); upd(); });
+    on('#bCopy', () => copy(buildText())); on('#bClear', () => { S.draft.b = {}; mark('d-b'); save(); route(true); }); upd(); }
+  if (cur === 'checker') { const box = $('#ckBox'); const f = () => { renderCheck($('#ckRes'), box.value); S.draft.ck = box.value; save(); }; box.oninput = () => { mark('d-ck'); f(); }; f();
+    main.querySelectorAll('[data-try]').forEach(c => c.onclick = () => { box.value = c.dataset.try; mark('d-ck'); f(); box.focus(); }); }
   main.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => copy(D.templates[+b.dataset.tpl][1]));
-  main.querySelectorAll('[data-w]').forEach(c => c.onchange = () => { S.weeks[c.dataset.w] = c.checked; save(); route(true); });
+  main.querySelectorAll('[data-w]').forEach(c => c.onchange = () => { S.weeks[c.dataset.w] = c.checked; mark('w-' + c.dataset.w); save(); route(true); });
 }
 addEventListener('hashchange', () => { $('aside').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); route(); });
 $('#menuBtn').onclick = () => { const o = $('aside').classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded', o); };

@@ -44,23 +44,25 @@ for (const m of D.modules || []) {
 for (const [i, q] of (D.quiz || []).entries()) need(str(q.a) && str(q.b) && (q.good === 'a' || q.good === 'b') && str(q.why), `quiz ${i + 1}: needs a, b, good ("a" or "b") and why`);
 for (const [i, q] of (D.quiz || []).entries()) if (q.l) need(ids.has(q.l), `quiz ${i + 1}: links to missing lesson "${q.l}"`);
 for (const k of ['quiz', 'tools', 'templates', 'weeks', 'nums', 'strengths', 'glossary', 'updates']) need(Array.isArray(D[k]), `${k}: must be a list (can be empty)`);
-// Quotes must be real: each quoted prompt has to appear in own.jsonl (ignoring case, spacing and quote marks).
+// Quotes must be real: the pieces between … have to appear, in order, in one prompt in own.jsonl
+// (ignoring case, spacing and quote marks).
 const own = path.join(OUT, 'data', 'own.jsonl');
-const norm = (s) => String(s).toLowerCase().replace(/[“”"‘’'`]/g, '').replace(/…|\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
+const norm = (s) => String(s).toLowerCase().replace(/[“”"‘’'`]/g, '').replace(/\s+/g, ' ').trim();
 const quotes = [];
 for (const m of D.modules || []) for (const l of m.lessons || []) {
   for (const q of l.quotes || []) quotes.push([l.id, q[0]]);
   if (l.ex && !l.ex.plain) quotes.push([l.id, l.ex.q]);
 }
 if (fs.existsSync(own)) {
-  const corpus = norm(fs.readFileSync(own, 'utf8').split('\n').map((x) => { try { return JSON.parse(x).text; } catch { return ''; } }).join('\n'));
+  const corpus = fs.readFileSync(own, 'utf8').split('\n').map((x) => { try { return norm(JSON.parse(x).text); } catch { return ''; } });
+  const inOrder = (t, parts) => { let at = 0; return parts.every((p) => { const i = t.indexOf(p, at); at = i + p.length; return i >= 0; }); };
   for (const [id, q] of quotes) {
-    const parts = norm(q).split(' [cut] ').flatMap((p) => p.split(/\s*\[…\]\s*|\s{2,}/)).filter((p) => p.length > 3);
-    if (!parts.every((p) => corpus.includes(p))) errors.push(`lesson ${id}: quote not found in your prompts: "${String(q).slice(0, 80)}" (quote exactly, or set ex.plain: true for a paraphrase)`);
+    const all = String(q).split(/\[?(?:…|\.{3})\]?|\[cut\]/).map(norm).filter(Boolean); const long = all.filter((p) => p.length > 3); const parts = long.length ? long : all;
+    if (!parts.length || !corpus.some((t) => inOrder(t, parts))) errors.push(`lesson ${id}: quote not found in your prompts: "${String(q).slice(0, 80)}" (quote exactly, or set ex.plain: true for a paraphrase)`);
   }
 } else warns.push(`No ${own}: quotes were not checked against your prompts`);
 // Privacy: nothing secret in the page.
-const SECRET = [[/\b(sk|pk|rk|ghp|gho|ghs|github_pat|xox[a-z]|AKIA|AIza|eyJ)[A-Za-z0-9_\-.]{12,}/, 'an API key or token'], [/[\w.+-]+@[\w-]+\.[a-z]{2,}/i, 'an email address'], [/\b\d{1,5}\s+[A-Z][a-z]+\s+(Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Court|Ct|Boulevard|Blvd)\b/, 'a street address'], [/\b(password|passwd)\s*[:=]\s*\S+/i, 'a password']];
+const SECRET = [[/\b(?:(?:sk|pk|rk|gsk|glpat|gh[oprsu]|github_pat|xox[a-z]|GOCSPX)[-_][A-Za-z0-9_\-.]{12,}|(?:hf|npm)_[A-Za-z0-9]{20,}|(?:AKIA|AIza|eyJ|AQ\.)[A-Za-z0-9_\-.]{12,})/, 'an API key or token'], [/(?<!\d)(?:\+?1[-. ]?)?(?:\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}(?!\d)/, 'a phone number'], [/[\w.+-]+@[\w-]+\.[a-z]{2,}/i, 'an email address'], [/\b\d{1,5}\s+[A-Z][a-z]+\s+(Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Court|Ct|Boulevard|Blvd)\b/, 'a street address'], [/\b(password|passwd)\s*[:=]\s*\S+/i, 'a password']];
 for (const [re, what] of SECRET) { const m = src.match(re); if (m) errors.push(`privacy: content.js contains what looks like ${what}: "${m[0].slice(0, 12)}…" Remove or mask it.`); }
 console.log(JSON.stringify({ file: FILE, modules: (D.modules || []).length, lessons, quiz: (D.quiz || []).length, quotesChecked: quotes.length, errors: errors.length, warnings: warns.length }));
 warns.forEach((w) => console.log('WARN ' + w)); errors.forEach((e) => console.log('FAIL ' + e));

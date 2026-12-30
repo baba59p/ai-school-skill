@@ -4,7 +4,8 @@
 //
 // Usage: node scripts/analyze.mjs [--out ~/ai-school] [--tools claude,codex,cursor,grok] [--since YYYY-MM-DD]
 // Writes <out>/data/:
-//   own.jsonl     every prompt you typed (secrets masked), one JSON object per line
+//   own.jsonl     every prompt you typed (secrets masked), one JSON object per line. Prompts from an
+//                 earlier run stay even after the tool deletes its log (Claude Code: 30 days by default)
 //   stats.json    headline numbers (same keys the page's "Your numbers" view can use)
 //   digest.md     a readable summary for the AI to study first: tools, projects, hours, habits with examples
 //   new-since.txt prompts on or after --since (for updates)
@@ -17,15 +18,18 @@ const OUT = path.resolve(expand(arg('out', path.join(H, 'ai-school'))));
 const DATA = path.join(OUT, 'data');
 const TOOLS = new Set(arg('tools', 'claude,codex,cursor,grok').split(',').map((s) => s.trim().toLowerCase()));
 const SINCE = arg('since', null);
+if (SINCE !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(SINCE))) { console.error(`--since needs a date like 2026-12-15, got "${SINCE}".`); process.exit(1); }
 const USER = os.userInfo().username;
 const CLAUDE = expand(process.env.CLAUDE_CONFIG_DIR || path.join(H, '.claude'));
 const CODEX = expand(process.env.CODEX_HOME || path.join(H, '.codex'));
 
 const rows = []; const found = {}; const skipped = [];
 const mask = (s) => s
-  .replace(/\b(sk|pk|rk|ghp|gho|ghs|github_pat|xox[a-z]|AKIA|AIza|AQ\.|eyJ)[A-Za-z0-9_\-.]{12,}/g, '[secret]')
+  .replace(/\b(?:(?:sk|pk|rk|gsk|glpat|gh[oprsu]|github_pat|xox[a-z]|GOCSPX)[-_][A-Za-z0-9_\-.]{12,}|(?:hf|npm)_[A-Za-z0-9]{20,}|(?:AKIA|AIza|eyJ|AQ\.)[A-Za-z0-9_\-.]{12,})/g, '[secret]')
   .replace(/\b[A-Za-z0-9+/_-]{40,}={0,2}\b/g, '[token]')
-  .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]');
+  .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
+  .replace(/\b(password|passwd|passcode|pwd)(\s*[:=]\s*)\S+/gi, '$1$2[password]')
+  .replace(/(?<!\d)(?:\+?1[-. ]?)?(?:\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}(?!\d)/g, '[phone]');
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const projName = (s) => String(s || '').replace(new RegExp('^.*?' + reEsc(USER) + '[-\\\\/]?', 'i'), '').replace(/^Documents[-\\/]/i, '') || 'home';
 function clean(t) {
@@ -40,7 +44,7 @@ function clean(t) {
 const NOISE = /^(\s*<[a-z][a-z_-]*[\s>\[/]|Background \(from the session|I hit my usage limit while you were working|\[external_agent|\s*<(environment_context|user_instructions|permissions instructions|side-sessions-event|ci-monitor-event|task-notification|local-command|command-name|scheduled|bash-|turn_aborted|subagent)|# AGENTS\.md instructions|Caveat: The messages below|This session is being continued|\[Request interrupted|<<autonomous|Base directory for this skill|Stop hook|SessionStart|You are a sub-?agent|Briefly inform the user about the task result|Perform any necessary follow-up actions|\[external unsupported block)/i;
 // Prompts written by another agent (handoff briefs, sub-agent tasks), not by you.
 const BRIEF = /^(you are (cursor|codex|claude|grok|an? )|context:|## |# )/i;
-// approx: the log has no time per message, so ts is the file's last-modified time (right day, wrong hour).
+// approx: the log has no time per message, so ts is the file's last-modified time (the session's last day, wrong hour).
 function push(src, project, session, ts, raw, prev, approx) {
   let text = clean(raw);
   if (!text || NOISE.test(text) || BRIEF.test(text)) return;
@@ -132,11 +136,25 @@ if (TOOLS.has('grok')) walk(path.join(H, '.grok', 'sessions'), (p) => {
   }
 });
 
-// Drop exact repeats inside one session (resends), keep order.
+// Drop copies, keep order. With an exact time, the same tool, time and length is one prompt saved twice
+// (a resumed or forked session); the same words at another time are a real repeat and count.
+const keyOf = (r) => r.ts && !r.approx ? [r.src, r.ts, r.len].join('|') : [r.src, r.session, r.text].join('|');
 const seen = new Set();
-const own = rows.filter((r) => { const k = r.src + r.session + r.text; if (seen.has(k)) return false; seen.add(k); return true; });
+let own = rows.filter((r) => { const k = keyOf(r); if (seen.has(k)) return false; seen.add(k); return true; });
+// Keep prompts from earlier runs whose logs are gone, so counts and quotes in the school stay true.
+let keptFromBefore = 0;
+try { const old = fs.readFileSync(path.join(DATA, 'own.jsonl'), 'utf8').split('\n').flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } })
+  .filter((r) => TOOLS.has(r.src) && r.text && !NOISE.test(r.text) && !BRIEF.test(r.text) && !seen.has(keyOf(r)) && seen.add(keyOf(r)));
+  old.forEach((r) => { r.text = mask(r.text); r.prev = mask(r.prev || ''); }); keptFromBefore = old.length; own = [...old, ...own]; } catch {}
+// Backup for the import record above: a Codex session whose words nearly all appear in another tool is an import.
+{ const others = new Set(own.filter((r) => r.src !== 'codex').map((r) => r.text)); const bySes = {};
+  own.forEach((r) => { if (r.src === 'codex') (bySes[r.session] ||= []).push(r); });
+  const isCopy = (v) => { const long = v.filter((r) => r.len > 15); return long.length >= 3 && long.filter((r) => others.has(r.text)).length / long.length >= 0.8; }; // short replies like "yes" match by chance
+  const copies = new Set(Object.entries(bySes).filter(([, v]) => isCopy(v)).map(([k]) => k));
+  importsSkipped += copies.size; if (copies.size) own = own.filter((r) => r.src !== 'codex' || !copies.has(r.session)); }
+if (!own.length) { console.error('No prompts found. Check that Claude Code, Codex, Cursor or Grok has saved sessions on this computer, or pass --tools.'); process.exit(2); }
 own.forEach((r, i) => (r.id = i));
-for (const k of Object.keys(found)) found[k] = own.filter((r) => r.src === k).length;
+for (const k of TOOLS) { const n = own.filter((r) => r.src === k).length; if (n) found[k] = n; else delete found[k]; }
 fs.mkdirSync(DATA, { recursive: true });
 fs.writeFileSync(path.join(DATA, 'own.jsonl'), own.map((r) => JSON.stringify(r)).join('\n'));
 
@@ -149,13 +167,13 @@ const SIGNALS = [
   ['stop', 'Gives a stop condition', /(stop (when|if|after)|at most|no more than|until (it|you)|then wait|wait for my)/i],
   ['showMe', 'Asks to see the result (screenshot, summary, plan)', /(show me|screenshot|before and after|side by side|mockup|summary|plan first|\/plan)/i],
   ['picture', 'Attaches a picture or reference', /(\[image|image #|attached|screenshot|photo|like this|reference)/i],
-  ['vague', 'Uses words the AI can’t check (perfect, clean, professional…)', /\b(perfect|perfectly|everything|professional|sleek|clean( it)? up|make it better|nicer|modern|polished|beautiful|ugly|amateur|janky|100%|all of it|every single)\b/i],
+  ['vague', 'Uses words the AI can’t check (perfect, clean, professional…)', /\b(perfect|perfectly|everything|professional|sleek|clean( it)? up|make it better|nicer|modern|polished|beautiful|ugly|amateur|janky|all of it|every single)\b|100%/i],
   ['broken', 'Reports “broken” without details', /^(it'?s |still |this is )?(not working|broken|doesn'?t work|didn'?t work|still broken|same (issue|error|problem))[.!?]*$/i],
-  ['frustration', 'Frustration or repeating yourself', /(i (already )?told you|again\?|why (did|do|would) you|wtf|ffs|seriously|for the \w+ time|!!!|stop doing)/i],
+  ['frustration', 'Frustration or repeating yourself', /(\bi (already )?told you|again\?|\bwhy (did|do|would) you|\bwtf\b|\bffs\b|seriously|for the \w+ time|!!!|stop doing)/i],
   ['continue', 'Bare “keep going / continue / yes”', /^(keep going|continue|go on|go ahead|proceed|yes|yep|ok|okay|do it|next|go)[.! ]*$/i],
   ['retry', 'Bare “try again”', /^(try again|retry|again)[.! ]*$/i],
   ['areYouSure', 'Asks “are you sure?”', /\b(are you sure|you sure|double.?check)\b/i],
-  ['multi', 'Several separate asks in one message', /(\balso\b.*\balso\b|\band also\b.*\band\b|^\s*\d[.)].*\n\s*\d[.)].*\n\s*\d[.)])/is],
+  ['multi', 'Several separate asks in one message', /(\balso\b.*\balso\b|\band also\b.*\band\b|^\s*\d[.)].*\n\s*\d[.)].*\n\s*\d[.)])/ism],
   ['paste', 'Pastes logs or long text', /\[PASTE\]|```/],
   ['money', 'Mentions money, clients, pricing or selling', /\b(money|revenue|price|pricing|client|customer|sell|sales|income|profit|subscription|invoice)\b/i],
 ];
@@ -186,6 +204,7 @@ const pct = (n) => Math.round(n / Math.max(1, own.length) * 100) + '%';
 const corrections = own.filter((r) => r.prev && /^(no[,. ]|nope|that'?s (not|wrong)|wrong|not what i|you (missed|forgot|broke)|undo|revert)/i.test(T(r))).slice(-12);
 let md = `# Prompt digest\n\nGenerated ${new Date().toLocaleDateString('en-CA')} from ${own.length} prompts in ${sessions.size} sessions. Tools: ${Object.entries(found).map(([k, v]) => k + ' ' + v).join(', ') || 'none found'}.\n`;
 if (importsKept) md += `\nCodex sessions imported from another tool: ${importsKept}. Their prompts are kept without a time (the log holds only the import time).\n`;
+if (keptFromBefore) md += `\nKept from earlier runs because their logs are gone: ${keptFromBefore} prompts.\n`;
 if (skipped.length) md += `\nSkipped ${skipped.length} compressed Codex files (needs Node 22.15+ or the zstd command).\n`;
 md += `\nPrompt length: median ${stats.median} characters; ${stats.short} prompts (${pct(stats.short)}) are 20 characters or less; longest ${L[L.length - 1] || 0}.\n`;
 md += `\nActivity by hour (local time, from the ${timed.length} prompts with an exact time; ${own.length - timed.length} have only a day or no time): ${hours.map((h, i) => i + 'h:' + h).filter((x) => !x.endsWith(':0')).join(' ')}. Midnight to 5 AM: ${stats.lateShare}.\n`;
@@ -205,5 +224,4 @@ fs.writeFileSync(path.join(DATA, 'digest.md'), md);
 const fresh = SINCE ? own.filter((r) => r.day && r.day >= SINCE) : [];
 { const st = path.join(OUT, 'school.json'); let o = {}; try { o = JSON.parse(fs.readFileSync(st, 'utf8')); } catch {} o.tools = [...TOOLS].join(','); fs.writeFileSync(st, JSON.stringify(o, null, 1)); }
 fs.writeFileSync(path.join(DATA, 'new-since.txt'), fresh.map((r) => `[#${r.id} ${r.src} ${r.day}${r.approx ? '' : ' ' + new Date(r.ts).toTimeString().slice(0, 5)} ${r.project.slice(0, 30)}] ${r.text.slice(0, 700)}${r.prev ? `\n   (AI before: ${r.prev.slice(-200)})` : ''}`).join('\n\n'));
-console.log(JSON.stringify({ out: OUT, prompts: own.length, sessions: sessions.size, tools: found, codexImports: { skipped: importsSkipped, keptWithoutTime: importsKept }, skippedCompressed: skipped.length, since: SINCE, newPrompts: fresh.length }));
-if (!own.length) { console.error('No prompts found. Check that Claude Code, Codex, Cursor or Grok has saved sessions on this computer, or pass --tools.'); process.exit(2); }
+console.log(JSON.stringify({ out: OUT, prompts: own.length, sessions: sessions.size, tools: found, codexImports: { skipped: importsSkipped, keptWithoutTime: importsKept }, keptFromBefore, skippedCompressed: skipped.length, since: SINCE, newPrompts: fresh.length }));

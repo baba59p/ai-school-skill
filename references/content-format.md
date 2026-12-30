@@ -38,7 +38,7 @@ Two kinds:
 
 ## Quotes are checked
 
-Every `quotes[i][0]` and every `ex.q` (unless `ex.plain`) must appear in `data/own.jsonl`, ignoring case, spacing and quote marks. Shorten with `…` between exact pieces; each piece longer than 3 characters must be found. The validator fails on anything else.
+Every `quotes[i][0]` and every `ex.q` (unless `ex.plain`) must appear in `data/own.jsonl`, ignoring case, spacing and quote marks. Shorten with `…` between exact pieces; the pieces longer than 3 characters must appear in order in one prompt. The validator fails on anything else.
 
 ## Other lists
 

@@ -4,6 +4,8 @@ A skill for Claude Code and Codex that builds you a personal AI school: one web 
 
 Everything runs on your computer. Your prompts stay in `~/ai-school/data/` and are never uploaded by the kit. The AI tool you run the skill in reads them while writing your lessons, the same way it reads any file you work on.
 
+Claude Code deletes its own session logs after 30 days by default. The kit keeps the prompts it has already read in `~/ai-school/data/own.jsonl`, so your counts and quotes stay right. Delete that file to start over.
+
 ## Needs
 
 - Node.js 18 or newer (`node --version`). No other packages. If Node is missing or too old, the skill stops, shows the install command for your system and offers to run it with your OK. Codex sessions saved as `.zst` need Node 22.15+ or the `zstd` command; older ones are skipped with a note.

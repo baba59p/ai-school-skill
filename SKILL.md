@@ -32,7 +32,7 @@ Pick the branch: `<out>/site/content.js` exists → **Update**. Otherwise → **
 
 ## Update
 
-1. **Collect.** Read `lastUpdate` and `tools` from `<out>/school.json` (no `lastUpdate`: use the `updated` date in `content.js`). `node <kit>/scripts/analyze.mjs --out <out> --tools <tools> --since <lastUpdate>`. `--since` is a local date and includes that day, so a few prompts may already be in the school. `newPrompts` 0: tell the user there is nothing new since that date and stop.
+1. **Collect.** Read `lastUpdate` and `tools` from `<out>/school.json` (no `lastUpdate`: use the `updated` date in `content.js`, rewritten as `YYYY-MM-DD`). `node <kit>/scripts/analyze.mjs --out <out> --tools <tools> --since <lastUpdate>`. `--since` is a local date and includes that day, so a few prompts may already be in the school. Prompts whose logs the tool has since deleted are kept from the last run (`keptFromBefore`). `newPrompts` 0: tell the user there is nothing new since that date and stop.
 2. **Study.** Read `<out>/data/new-since.txt` (newest 300 prompts if it is long), the new `stats.json`, the current `content.js`, and the "Update mode" section of [`references/curriculum.md`](references/curriculum.md).
 3. **Edit** `content.js` in place, following "Update mode" in `curriculum.md`: refresh every count, add improvements and fresher examples, at most 2 new lessons, one `updates` entry at the top. Every existing lesson id stays exactly as it is: the learner's progress is stored by id.
 4. **Validate** and **Build** as in Build steps 4 and 5.
